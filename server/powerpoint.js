@@ -38,7 +38,7 @@ const COMMANDS = ['next', 'prev', 'start', 'stop', 'blank'];
 
 async function run(command) {
   // Prevent clients from invoking arbitrary methods on the platform implementation.
-  if (!COMMANDS.includes(command)) throw new Error('Unbekannter Befehl');
+  if (!COMMANDS.includes(command)) throw new Error('Unknown command');
   await impl[command]();
 }
 

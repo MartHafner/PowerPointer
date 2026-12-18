@@ -19,7 +19,10 @@ function ps(body, offOutput = OFF_STATUS) {
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', prelude(offOutput) + body],
       { timeout: 10000, windowsHide: true },
       (err, stdout, stderr) => {
-        if (err) return reject(new Error((stderr || err.message).trim()));
+        if (err) {
+          console.error('[PowerPoint/Windows]', stderr ? stderr.trim() : err.message);
+          return reject(new Error('PowerPoint command failed'));
+        }
         resolve(stdout.trim());
       }
     );

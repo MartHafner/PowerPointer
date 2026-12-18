@@ -9,7 +9,10 @@ function osa(script) {
   return new Promise((resolve, reject) => {
     // Set a timeout so an unresponsive PowerPoint process cannot block the server.
     execFile('osascript', ['-e', script], { timeout: 8000 }, (err, stdout, stderr) => {
-      if (err) return reject(new Error((stderr || err.message).trim()));
+      if (err) {
+        console.error('[PowerPoint/macOS]', stderr ? stderr.trim() : err.message);
+        return reject(new Error('PowerPoint command failed'));
+      }
       resolve(stdout.trim());
     });
   });

@@ -20,7 +20,7 @@ echo "Node.js $(node -v) found."
 
 # 2. Install dependencies
 echo "Installing dependencies …"
-if ! npm install --no-audit --no-fund; then
+if ! npm install --no-fund; then
   echo "Installation failed. Please review the message above."
   pause; exit 1
 fi

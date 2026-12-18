@@ -92,6 +92,12 @@ function safeEqual(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 }
 
+// Never expose internal automation or system error details to WebSocket clients.
+function clientSafeError(err) {
+  if (err && err.message === 'Unknown command') return 'Unknown command';
+  return 'Internal error';
+}
+
 // Validate local-network access and origin before upgrading to WebSocket.
 // The PIN is not accepted in the URL; it is sent as the first authenticated frame.
 server.on('upgrade', (req, socket, head) => {
@@ -152,8 +158,9 @@ async function poll() {
       debugPollFailure(failures, e);
       return;
     }
-    if (state.error !== e.message || state.connected) {
-      state = { ...state, connected: false, error: e.message };
+    const safeError = clientSafeError(e);
+    if (state.error !== safeError || state.connected) {
+      state = { ...state, connected: false, error: safeError };
       broadcast();
       debugPollFailure(failures, e);
     }
@@ -206,7 +213,7 @@ wss.on('connection', (ws) => {
       await powerpoint.run(msg.command);
       await poll();
     } catch (e) {
-      ws.send(JSON.stringify({ type: 'error', message: e.message }));
+      ws.send(JSON.stringify({ type: 'error', message: clientSafeError(e) }));
     }
   });
   ws.on('error', () => {});
