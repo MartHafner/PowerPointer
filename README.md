@@ -423,7 +423,7 @@ $env:DEBUG = "1"
 npm start
 ```
 
-`DEBUG=0` and `DEBUG=false` keep debug mode off. Debug output appears in the same terminal as the server. HTTP and WebSocket URLs have their PIN masked, but WebSocket message contents are logged. Avoid sharing debug logs publicly; to return to normal logging in PowerShell, run `Remove-Item Env:DEBUG` before starting the server again.
+`DEBUG=0` and `DEBUG=false` keep debug mode off. Debug output appears in the same terminal as the server. HTTP and WebSocket URLs are logged without credential query parameters, and PIN authentication frames are masked before logging. Avoid sharing debug logs publicly; to return to normal logging in PowerShell, run `Remove-Item Env:DEBUG` before starting the server again.
 
 ## How It Works
 
@@ -432,8 +432,8 @@ Phone / tablet browser  <--HTTP + WebSocket-->  Node.js server  <--AppleScript /
 ```
 
 1. The server serves the static web interface from `public/` over HTTP.
-2. The browser opens a WebSocket connection to `/ws`, passing the PIN as a query parameter.
-3. After successful authentication, the server sends the current state (`connected`, `state`, `slide`, `total`, `blank`, `notes`, `startedAt`, `error`).
+2. The browser opens a WebSocket connection to `/ws` without credentials in the URL.
+3. The browser sends a first `{ "type": "auth", "pin": "1234" }` frame. After successful authentication, the server sends the current state (`connected`, `state`, `slide`, `total`, `blank`, `notes`, `startedAt`, `error`).
 4. The server polls PowerPoint at the configured interval and broadcasts a message to all clients whenever the state changes. Speaker notes are only queried when the slide changes or the slide show starts.
 5. Clients send commands such as `{"type":"command","command":"next"}`. The server accepts only `next`, `prev`, `start`, `stop`, and `blank`, executes the matching platform call, and immediately refreshes the state.
 

@@ -15,7 +15,7 @@ function createMock() {
       ...m,
       notes: m.state !== 'running' ? ''
         : m.slide === previousSlide ? null
-        : `Demo-Notiz zu Folie ${m.slide}\nZweite Zeile der Notiz.`
+        : `Demo note for slide ${m.slide}\nSecond line of the note.`
     })
   };
 }
@@ -23,12 +23,12 @@ function createMock() {
 // Select the implementation for the current platform.
 function loadPlatform() {
   const mock = (process.env.POWERPOINTER_MOCK || '').toLowerCase();
-  if (mock && !['0', 'false'].includes(mock)) return { name: 'Demo-Modus', impl: createMock() };
+  if (mock && !['0', 'false'].includes(mock)) return { name: 'Demo mode', impl: createMock() };
   if (process.platform === 'darwin') return { name: 'macOS', impl: require('./platforms/macos') };
   if (process.platform === 'win32') return { name: 'Windows', impl: require('./platforms/windows') };
   // Keep the server usable with the simulator on other operating systems.
-  console.warn('Nicht unterstütztes Betriebssystem – starte im Demo-Modus.');
-  return { name: 'Demo-Modus', impl: createMock() };
+  console.warn('Unsupported operating system – starting in demo mode.');
+  return { name: 'Demo mode', impl: createMock() };
 }
 
 const { name: platformName, impl } = loadPlatform();

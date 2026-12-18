@@ -50,7 +50,7 @@ const MIME = {
 // Serve the browser interface over HTTP and restrict file access to the public directory.
 const server = http.createServer((req, res) => {
   if (!isLocalClient(req.socket.remoteAddress)) {
-    res.writeHead(403).end('Nur im lokalen Netzwerk erreichbar.');
+    res.writeHead(403).end('Only reachable within the local network.');
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -92,7 +92,8 @@ function safeEqual(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 }
 
-// Validate local-network access, origin, and PIN credentials before upgrading to WebSocket.
+// Validate local-network access and origin before upgrading to WebSocket.
+// The PIN is not accepted in the URL; it is sent as the first authenticated frame.
 server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => {});
   const ip = socket.remoteAddress;
@@ -110,19 +111,10 @@ server.on('upgrade', (req, socket, head) => {
     if (!sameHost) return socket.destroy();
   }
 
-  const supplied = url.searchParams.get('pin') || '';
-  const authorized = !PIN || safeEqual(supplied, PIN);
-  const locked = limiter.retryAfterMs(ip) > 0;
-
-  if (!locked && PIN) {
-    if (authorized) limiter.registerSuccess(ip);
-    else if (supplied) limiter.registerFailure(ip);
-  }
-
   wss.handleUpgrade(req, socket, head, (ws) => {
     ws.on('error', () => {}); // Register an error handler before closing the upgraded socket.
-    if (locked) return ws.close(4029, 'Zu viele Versuche');
-    if (!authorized) return ws.close(4001, 'PIN erforderlich');
+    ws.remoteAddress = ip;
+    ws.authorized = !PIN;
     wss.emit('connection', ws);
   });
 });
@@ -132,7 +124,9 @@ let polling = false, failures = 0;
 
 function broadcast() {
   const msg = JSON.stringify({ type: 'state', data: state, serverTime: Date.now() });
-  for (const ws of wss.clients) if (ws.readyState === 1) ws.send(msg);
+  for (const ws of wss.clients) {
+    if (ws.readyState === 1 && ws.authorized) ws.send(msg);
+  }
 }
 
 async function poll() {
@@ -171,12 +165,43 @@ async function poll() {
 wss.on('connection', (ws) => {
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  poll(); // Immediately send the current state to the newly connected client.
-  ws.send(JSON.stringify({ type: 'state', data: state, serverTime: Date.now() }));
+
+  const ip = ws.remoteAddress;
+  const sendAuthState = () => {
+    poll();
+    ws.send(JSON.stringify({ type: 'state', data: state, serverTime: Date.now() }));
+  };
+
+  if (ws.authorized) sendAuthState();
+
   ws.on('message', async (raw) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return; }
-    if (!msg || typeof msg !== 'object' || msg.type !== 'command') return;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (!ws.authorized) {
+      if (msg.type !== 'auth') return ws.close(4001, 'PIN required');
+
+      if (limiter.retryAfterMs(ip) > 0) {
+        return ws.close(4029, 'Too many attempts');
+      }
+
+      const supplied = typeof msg.pin === 'string' ? msg.pin : '';
+      if (!safeEqual(supplied, PIN)) {
+        limiter.registerFailure(ip);
+        if (limiter.retryAfterMs(ip) > 0) {
+          return ws.close(4029, 'Too many attempts');
+        }
+        return ws.close(4001, 'PIN required');
+      }
+
+      limiter.registerSuccess(ip);
+      ws.authorized = true;
+      sendAuthState();
+      return;
+    }
+
+    if (msg.type !== 'command') return;
     try {
       await powerpoint.run(msg.command);
       await poll();
@@ -226,9 +251,9 @@ server.listen(PORT, HOST, () => {
     qrcode.generate(`http://${addrs[0].address}:${PORT}`, { small: true });
   }
   console.log(
-  !PIN ? '\nHinweis: Kein PIN gesetzt (config/settings.json → "pin").'
+  !PIN ? '\nNote: No PIN set (config/settings.json → "pin").'
   : configuredPin === 'auto' ? `\nSession PIN: ${PIN} \n`
-  : '\nVerbindungscode (PIN) ist aktiv.'
+  : '\nConnection code (PIN) is active.'
 );
 });
 module.exports = { port: PORT, pin: PIN, configuredPin, server, wss, getState: () => state };

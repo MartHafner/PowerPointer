@@ -21,9 +21,13 @@
 
     const usedPin = pin;
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const sock = new WebSocket(`${proto}://${location.host}/ws?pin=${encodeURIComponent(usedPin)}`);
+    const sock = new WebSocket(`${proto}://${location.host}/ws`);
     ws = sock;
     setConn('warn', 'Connecting …');
+
+    sock.onopen = () => {
+      if (usedPin) sock.send(JSON.stringify({ type: 'auth', pin: usedPin }));
+    };
 
     sock.onmessage = (e) => {
       if (sock !== ws) return;                     // ignore stale sockets
@@ -133,7 +137,7 @@
     if (map[e.key] && els.pinDialog.hidden) { e.preventDefault(); send(map[e.key]); }
   });
 
-  // Only digits, max. 4. As soon as the fourth digit is entered, connect automatically.
+  // Only digits, max. 4. As soon as the fourth digit is entered, authenticate automatically.
   els.pinInput.addEventListener('input', () => {
     const v = els.pinInput.value.replace(/\D/g, '').slice(0, 4);
     els.pinInput.value = v;

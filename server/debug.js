@@ -16,8 +16,8 @@ const dbg = (...a) => { if (DEBUG) log('[debug]', ...a); };
 const debugPollFailure = (failures, error) =>
   dbg(`[POLL] Error (${failures} consecutive):`, error.message);
 
-// The PIN is part of the WebSocket URL and must not end up in the log.
-const maskPin = (url = '') => url.replace(/([?&]pin=)[^&]*/i, '$1***');
+// Keep a defensive URL masker for any future query parameters containing credentials.
+const maskPin = (url = '') => url.replace(/([?&](pin|password|token)=)[^&]*/i, '$1***');
 
 function initDebug({ server, wss, isLocalClient }) {
   if (!DEBUG) return;
@@ -65,7 +65,14 @@ function initDebug({ server, wss, isLocalClient }) {
   wss.on('connection', (ws) => {
     const ip = ws._socket ? ws._socket.remoteAddress : '?';
     log(`[WS] Client connected: ${ip} (active: ${wss.clients.size})`);
-    ws.on('message', (raw) => log(`[WS] Message from ${ip}:`, raw.toString()));
+    ws.on('message', (raw) => {
+      let text = raw.toString();
+      try {
+        const msg = JSON.parse(text);
+        if (msg && msg.type === 'auth') text = JSON.stringify({ ...msg, pin: '****' });
+      } catch {}
+      log(`[WS] Message from ${ip}:`, text);
+    });
     ws.on('close', (code, reason) =>
       log(`[WS] Client disconnected: ${ip} (code ${code} ${reason}) (active: ${wss.clients.size})`));
     ws.on('error', (e) => log(`[WS] Error for ${ip}:`, e.message));

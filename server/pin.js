@@ -1,9 +1,10 @@
 'use strict';
 const crypto = require('crypto');
 
-// generates a random PIN by a length of 4 digits and returns it as a string
+// Generates a cryptographically secure numeric PIN with a configurable length.
 function generatePin(length = 4) {
-  return String(crypto.randomInt(0, 10 ** length)).padStart(length, '0');
+  const safeLength = Number.isInteger(length) && length >= 4 && length <= 12 ? length : 4;
+  return String(crypto.randomInt(0, 10 ** safeLength)).padStart(safeLength, '0');
 }
 
 module.exports = { generatePin };
