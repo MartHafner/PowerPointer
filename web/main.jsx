@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import * as Dialog from '@radix-ui/react-dialog';
 import '../shared/theme.css';
 import './style.css';
+import logo from '../public/assets/icon.svg';
 
 const STATUS_TEXT = {
   running: 'Presentation running',
@@ -149,7 +150,6 @@ function App() {
     if (navigator.vibrate) navigator.vibrate(12);
     try {
       socket.send(JSON.stringify({ type: 'command', command }));
-      setAnnouncement(`${command === 'next' ? 'Next slide' : command === 'prev' ? 'Previous slide' : command === 'blank' ? 'Screen display' : command === 'start' ? 'Start presentation' : 'End presentation'} command sent.`);
     } catch {
       setAnnouncement('The command could not be sent. Reconnecting…');
     }
@@ -199,7 +199,7 @@ function App() {
     <div className="remote-shell">
       <header className="topbar">
         <div className="wordmark">
-          <span className="wordmark-mark" aria-hidden="true">P<span>.</span></span>
+          <img className="wordmark-logo" src={logo} alt="" aria-hidden="true" />
           <span className="wordmark-name">PowerPointer</span>
         </div>
         <div className={`connection connection--${connection}`} role="status" aria-live="polite">

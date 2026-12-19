@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PowerPointer</title>
   <link rel="stylesheet" href="../shared/theme.css">
@@ -11,7 +11,7 @@
 <body>
   <header class="panel-header">
     <div class="wordmark">
-      <span class="wordmark-mark" aria-hidden="true">P<span>.</span></span>
+      <img src="assets/icon.svg" alt="" class="wordmark-logo" aria-hidden="true">
       <span class="wordmark-name">PowerPointer</span>
     </div>
     <span class="panel-platform"><span class="eyebrow">PRESENTATION REMOTE</span><span id="platform"></span></span>
@@ -39,10 +39,6 @@
         <div class="address-column">
           <p class="field-label">AVAILABLE ADDRESSES</p>
           <div id="addrs" class="address-list" role="group" aria-label="Available network addresses"></div>
-          <div class="selected-address">
-            <span id="selectedUrl" class="selected-url"></span>
-            <button id="copyAddress" class="copy-button" type="button">Copy address</button>
-          </div>
         </div>
       </div>
     </section>

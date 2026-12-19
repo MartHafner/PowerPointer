@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PowerPointer</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="panel-header">
+    <div class="wordmark">
+      <span class="wordmark-mark" aria-hidden="true">P<span>.</span></span>
+      <span class="wordmark-name">PowerPointer</span>
+    </div>
+    <span class="panel-platform"><span class="eyebrow">PRESENTATION REMOTE</span><span id="platform"></span></span>
+  </header>
+
+  <main id="main">
+    <section class="status-row" role="status" aria-live="polite" aria-label="PowerPoint status">
+      <span id="dot" class="status-mark" aria-hidden="true"></span>
+      <div class="status-copy">
+        <p id="statusText" class="status-title">Connecting…</p>
+        <p class="status-detail">Slide <b id="slide">—</b><span class="separator">/</span><span id="clients">0</span> connected devices</p>
+      </div>
+    </section>
+
+    <section class="connect-section" aria-labelledby="connect-title">
+      <div class="section-heading">
+        <span class="section-number">01</span>
+        <div>
+          <h1 id="connect-title">Connect your phone</h1>
+          <p>Scan the code or open an address below. Both devices must use the same network.</p>
+        </div>
+      </div>
+      <div class="connect-layout">
+        <div class="qr-wrap"><img id="qr" class="qr" alt="QR code for the selected address"><span id="qrMessage" class="qr-message" hidden>QR code unavailable</span></div>
+        <div class="address-column">
+          <p class="field-label">AVAILABLE ADDRESSES</p>
+          <div id="addrs" class="address-list" role="group" aria-label="Available network addresses"></div>
+          <div class="selected-address">
+            <span id="selectedUrl" class="selected-url"></span>
+            <button id="copyAddress" class="copy-button" type="button">Copy address</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-row" aria-labelledby="code-title">
+      <div>
+        <span class="section-number">02</span>
+        <h2 id="code-title">Connection code</h2>
+        <p id="pinNote">Use this code on your phone.</p>
+      </div>
+      <output id="pin" class="pin-value" aria-label="Connection code">----</output>
+    </section>
+  </main>
+  <script src="panel.js"></script>
+</body>
+</html>

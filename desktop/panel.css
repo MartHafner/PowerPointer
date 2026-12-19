@@ -1,4 +1,4 @@
-html, body { margin: 0; min-height: 100%; }
+html, body { margin: 0; min-height: 100%; overflow: hidden; }
 body {
   color: var(--pp-text);
   background: var(--pp-bg);
@@ -16,8 +16,7 @@ button { font: inherit; }
   border-bottom: 1px solid var(--pp-line);
 }
 .wordmark { color: var(--pp-text); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.025em; }
-.wordmark-mark { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--pp-accent); font: 18px/1 var(--pp-font-display); }
-.wordmark-mark span { color: var(--pp-accent); }
+.wordmark-logo { display: block; flex: none; width: 28px; height: 28px; border-radius: 6px; }
 .wordmark-name { white-space: nowrap; }
 .panel-platform { display: grid; justify-items: end; gap: 2px; color: var(--pp-muted); font-size: 12px; text-align: right; }
 .eyebrow, .field-label { margin: 0; color: var(--pp-muted); font-size: 9px; font-weight: 700; letter-spacing: .14em; }
@@ -48,14 +47,13 @@ h1, h2 { margin: 0; font: 22px/1.15 var(--pp-font-display); letter-spacing: -.02
 .qr-message { padding: 10px; color: #242824; font-size: 11px; text-align: center; }
 .address-column { min-width: 0; }
 .field-label { margin-bottom: 6px; }
-.address-list { display: grid; gap: 4px; max-height: 112px; overflow: auto; }
-.address-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--pp-radius-sm); background: transparent; color: var(--pp-muted); text-align: left; cursor: pointer; }
+.address-list { display: grid; gap: 4px; overflow: visible; }
+.address-entry { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.address-option { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 34px; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--pp-radius-sm); background: transparent; color: var(--pp-muted); text-align: left; cursor: pointer; }
 .address-option:hover { background: var(--pp-surface); color: var(--pp-text); }
 .address-option--selected { border-color: var(--pp-line); background: var(--pp-surface); color: var(--pp-text); }
 .address-url { overflow: hidden; min-width: 0; font-size: 11px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .address-name { flex: none; color: var(--pp-muted); font-size: 10px; }
-.selected-address { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; margin-top: 8px; }
-.selected-url { overflow: hidden; min-width: 0; color: var(--pp-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .copy-button { flex: none; min-height: 34px; padding: 5px 8px; border: 1px solid var(--pp-line); border-radius: var(--pp-radius-sm); background: transparent; color: var(--pp-text); font-size: 10px; font-weight: 650; cursor: pointer; }
 .copy-button:hover { border-color: var(--pp-accent); color: var(--pp-accent); }
 .code-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 4px; }
@@ -69,7 +67,21 @@ h1, h2 { margin: 0; font: 22px/1.15 var(--pp-font-display); letter-spacing: -.02
   main { padding-right: 16px; padding-left: 16px; }
   .connect-layout { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
   .qr-wrap { width: 112px; height: 112px; }
+  .address-entry { gap: 4px; }
   .address-option { gap: 4px; padding-right: 5px; padding-left: 5px; }
+  .copy-button { padding-right: 6px; padding-left: 6px; }
   .address-name { max-width: 58px; overflow: hidden; text-overflow: ellipsis; }
   .pin-value { font-size: 30px; letter-spacing: .08em; }
+}
+
+@media (max-height: 520px) {
+  .panel-header { padding-top: 10px; padding-bottom: 8px; }
+  main { padding-bottom: 8px; }
+  .status-row { min-height: 56px; }
+  .connect-section { padding: 12px 0; }
+  .section-heading { margin-bottom: 10px; }
+  .connect-layout { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
+  .qr-wrap { width: 104px; height: 104px; }
+  .code-row { padding-top: 10px; }
+  .pin-value { font-size: 30px; }
 }

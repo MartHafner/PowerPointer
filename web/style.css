@@ -2,12 +2,13 @@
 
 :root { font-family: var(--pp-font-ui); color: var(--pp-text); background: var(--pp-bg); font-synthesis: none; text-rendering: optimizeLegibility; }
 html, body, #root { width: 100%; min-width: 280px; min-height: 100%; margin: 0; }
-body { min-height: 100dvh; }
+body { min-height: 100vh; min-height: 100dvh; }
 button, input { font: inherit; }
 button { color: inherit; }
 
 .remote-shell {
   width: min(100%, 1120px);
+  min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -23,12 +24,15 @@ button { color: inherit; }
   padding-bottom: 10px;
 }
 .wordmark { color: var(--pp-text); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.025em; }
-.wordmark-mark { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--pp-accent); font: 18px/1 var(--pp-font-display); }
-.wordmark-mark span { color: var(--pp-accent); }
+.wordmark-logo { display: block; flex: none; width: 28px; height: 28px; border-radius: 6px; }
 .connection { display: inline-flex; align-items: center; gap: 8px; color: var(--pp-muted); font-size: 12px; font-weight: 600; }
 .connection-mark { width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; }
 .connection--connected { color: var(--pp-success); }
-.connection--connected .connection-mark { background: currentColor; }
+.connection--connected .connection-mark { background: #35c979; border-color: #35c979; }
+.connection--connecting .connection-mark,
+.connection--reconnecting .connection-mark { background: #f4c542; border-color: #f4c542; }
+.connection--locked .connection-mark,
+.connection--disconnected .connection-mark { background: #ef5350; border-color: #ef5350; }
 .connection--locked { color: var(--pp-warning); }
 .connection--reconnecting { color: var(--pp-warning); }
 
@@ -91,7 +95,7 @@ button { color: inherit; }
 
 @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
 
-@media (min-width: 760px) {
+@media (min-width: 900px) {
   .remote-shell { padding-left: 32px; padding-right: 32px; }
   .console { grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(32px, 7vw, 96px); row-gap: 22px; }
   .readout { grid-column: 1; grid-row: 1; }
@@ -103,7 +107,13 @@ button { color: inherit; }
   .keyboard-hint kbd { min-width: 20px; border: 1px solid var(--pp-line); border-radius: 3px; padding: 2px 5px; text-align: center; color: var(--pp-text); font: 10px var(--pp-font-ui); }
 }
 
-@media (max-height: 520px) and (max-width: 759px) {
+@media (min-width: 700px) and (max-width: 899px) {
+  .slide-current { font-size: clamp(112px, 16vw, 136px); }
+  .slide-total { font-size: clamp(30px, 4vw, 38px); }
+  .nav-button { min-height: clamp(80px, 10vh, 96px); }
+}
+
+@media (max-height: 520px) and (max-width: 899px) {
   .remote-shell { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
   .topbar { min-height: 36px; padding-bottom: 6px; }
   .console { grid-template-rows: auto 1fr auto; gap: 6px; padding-top: 8px; }
@@ -118,7 +128,7 @@ button { color: inherit; }
   .action-feedback { min-height: 12px; }
 }
 
-@media (max-height: 520px) and (min-width: 760px) {
+@media (max-height: 520px) and (min-width: 900px) {
   .remote-shell { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
   .topbar { min-height: 36px; padding-bottom: 6px; }
   .console { gap: 8px; padding-top: 10px; }

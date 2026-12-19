@@ -22,6 +22,9 @@
     const box = $('addrs');
     box.replaceChildren();
     info.addresses.forEach((address, index) => {
+      const entry = document.createElement('div');
+      entry.className = 'address-entry';
+
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'address-option' + (index === selected ? ' address-option--selected' : '');
@@ -38,11 +41,23 @@
       name.className = 'address-name';
       name.textContent = address.name;
       button.append(url, name);
-      box.append(button);
+
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.className = 'copy-button';
+      copyButton.textContent = 'Copy';
+      copyButton.setAttribute('aria-label', `Copy address for ${address.name}`);
+      copyButton.addEventListener('click', async () => {
+        await window.pp.copy(address.url);
+        copyButton.textContent = 'Copied';
+        window.setTimeout(() => { copyButton.textContent = 'Copy'; }, 1400);
+      });
+
+      entry.append(button, copyButton);
+      box.append(entry);
     });
 
     const address = info.addresses[selected];
-    $('selectedUrl').textContent = address.url;
     try {
       const image = await window.pp.qr(address.url);
       $('qr').src = image;
@@ -61,17 +76,16 @@
     $('pin').textContent = info.pin || 'Off';
     $('pinNote').textContent = !info.pin ? 'PIN protection is disabled.'
       : info.pinAuto ? 'A new code is generated each time the server starts.' : 'Using the fixed code from configuration.';
-    $('copyAddress').addEventListener('click', async () => {
-      await window.pp.copy(info.addresses[selected].url);
-      const button = $('copyAddress');
-      button.textContent = 'Copied';
-      window.setTimeout(() => { button.textContent = 'Copy address'; }, 1400);
-    });
     await renderAddresses();
     renderStatus(await window.pp.status());
     window.pp.onStatus(renderStatus);
 
-    await window.pp.fit(document.querySelector('header').offsetHeight + document.querySelector('main').offsetHeight);
+    const fitPanel = () => window.pp.fit(
+      document.querySelector('header').offsetHeight + document.querySelector('main').offsetHeight
+    );
+    await fitPanel();
+    await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    await fitPanel();
   }
 
   init().catch((error) => {
