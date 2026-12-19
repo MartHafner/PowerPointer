@@ -1,0 +1,41 @@
+:root {
+  color-scheme: dark;
+  --pp-bg: #111411;
+  --pp-surface: #1b201c;
+  --pp-surface-raised: #252b26;
+  --pp-text: #f1f0e9;
+  --pp-muted: #b7bdb5;
+  --pp-line: #424a43;
+  --pp-accent: #ff7445;
+  --pp-focus: var(--pp-text);
+  --pp-danger: var(--pp-accent);
+  --pp-success: var(--pp-text);
+  --pp-warning: var(--pp-accent);
+  --pp-font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --pp-font-display: Georgia, "Times New Roman", serif;
+  --pp-space-1: 0.25rem;
+  --pp-space-2: 0.5rem;
+  --pp-space-3: 0.75rem;
+  --pp-space-4: 1rem;
+  --pp-space-6: 1.5rem;
+  --pp-space-8: 2rem;
+  --pp-radius-sm: 0.35rem;
+  --pp-radius-md: 0.7rem;
+  --pp-motion-fast: 120ms ease-out;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:focus-visible {
+  outline: 3px solid var(--pp-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -37,7 +37,7 @@ function createPanel() {
     width: 480, height: 640, minWidth: 420, minHeight: 300,
     useContentSize: true,
     show: false,
-    title: 'PowerPointer', backgroundColor: '#0b0c12',
+    title: 'PowerPointer', backgroundColor: '#111411',
     icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload-panel.js'),
@@ -71,7 +71,7 @@ function createSplash() {
   splash = new BrowserWindow({
     width: 380, height: 190,
     frame: false, resizable: false, center: true, show: false,
-    backgroundColor: '#0b0c12',
+    backgroundColor: '#111411',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
   splash.on('closed', () => { splash = null; });

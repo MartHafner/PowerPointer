@@ -244,6 +244,7 @@ You can download the project without installing Git:
 | `npm run build:win` | Builds the Windows NSIS installer (x64) into `dist/`. See [Build Installers](#build-installers). |
 | `npm run dist` | Builds installers for the current operating system into `dist/` without publishing. |
 | `npm run passcode` | Prints a freshly generated random four-digit PIN (helper for choosing a fixed PIN). |
+| `npm run build:web` | Builds the remote-control interface from `web/` into `public/dist/`. Desktop and installer build commands run this automatically. |
 
 The package also registers a `powerpointer` binary that points to `server/server.js`, so the headless server can be started as a command when the package is installed globally or linked.
 
@@ -431,7 +432,7 @@ npm start
 Phone / tablet browser  <--HTTP + WebSocket-->  Node.js server  <--AppleScript / PowerShell COM-->  PowerPoint
 ```
 
-1. The server serves the static web interface from `public/` over HTTP.
+1. The server serves the built web interface from `public/dist/` over HTTP. Its React frontend is authored in `web/`; Radix Dialog provides accessible PIN and end-presentation dialogs.
 2. The browser opens a WebSocket connection to `/ws` without credentials in the URL.
 3. The browser sends a first `{ "type": "auth", "pin": "1234" }` frame. After successful authentication, the server sends the current state (`connected`, `state`, `slide`, `total`, `blank`, `notes`, `startedAt`, `error`).
 4. The server polls PowerPoint at the configured interval and broadcasts a message to all clients whenever the state changes. Speaker notes are only queried when the slide changes or the slide show starts.
@@ -441,7 +442,7 @@ On macOS, PowerPoint is controlled with AppleScript (`osascript`); on Windows, w
 
 ## Network and Security
 
-The web interface and control connection are intended for use on a trusted local network. The server rejects connections from non-local IP addresses (private IPv4 ranges, link-local addresses, loopback, and the IPv6 equivalents). It answers only `GET` and `HEAD` requests, serves only the files in `public/` (path traversal is blocked), and limits WebSocket messages to 1 KB. Clients can only trigger a fixed set of commands: `next`, `prev`, `start`, `stop`, and `blank`.
+The web interface and control connection are intended for use on a trusted local network. The server rejects connections from non-local IP addresses (private IPv4 ranges, link-local addresses, loopback, and the IPv6 equivalents). It answers only `GET` and `HEAD` requests, serves only the built files in `public/dist/` (path traversal is blocked), and limits WebSocket messages to 1 KB. Clients can only trigger a fixed set of commands: `next`, `prev`, `start`, `stop`, and `blank`.
 
 The PIN protects the WebSocket control connection, not the static web page itself. The page contains no presentation data, but anyone on the local network can load it; without the PIN they cannot receive status or send commands. The PIN is compared in constant time, and generated PINs use a cryptographically secure random number generator.
 
@@ -498,11 +499,14 @@ PowerPointer/
 │   ├── panel.js
 │   └── preload-panel.js
 ├── public/
-│   ├── assets/
-│   │   └── icon.svg
-│   ├── app.js
+│   └── dist/                 (built remote-control interface)
+├── shared/
+│   └── theme.css             (shared design tokens)
+├── web/
 │   ├── index.html
+│   ├── main.jsx
 │   └── style.css
+├── vite.config.js
 ├── server/
 │   ├── platforms/
 │   │   ├── macos.js
@@ -528,7 +532,10 @@ PowerPointer/
 - `server/powerpoint.js` provides the shared command interface and demo mode.
 - `server/platforms/` contains the PowerPoint integrations using AppleScript (macOS) and PowerShell/COM (Windows).
 - `desktop/` contains the optional Electron app and its connection dashboard.
-- `public/` contains the remote-control interface.
+- `web/` contains the remote-control React interface; build it with `npm run build:web`.
+- `public/dist/` contains the static files served by the server and packaged with the desktop app.
+- `shared/theme.css` defines design tokens used by the remote and desktop dashboard.
+- `desktop/panel.html` and `desktop/panel.css` contain the Electron connection dashboard.
 - `config/settings.json` contains the server settings.
 - `install.command` is a macOS installation script.
 - `.github/workflows/build.yml` builds the installers and creates releases for version tags.

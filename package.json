@@ -7,14 +7,22 @@
     "powerpointer": "server/server.js"
   },
   "scripts": {
+    "build:web": "vite build",
+    "prestart": "npm run build:web",
     "start": "electron .",
     "server": "node server/server.js",
+    "predebug": "npm run build:web",
     "debug": "cross-env DEBUG=1 electron .",
+    "predev": "npm run build:web",
     "dev": "cross-env POWERPOINTER_MOCK=1 electron .",
     "server:dev": "cross-env POWERPOINTER_MOCK=1 node server/server.js",
+    "predesktop": "npm run build:web",
     "desktop": "electron .",
+    "predesktop:dev": "npm run build:web",
     "desktop:dev": "cross-env POWERPOINTER_MOCK=1 electron .",
+    "prebuild:win": "npm run build:web",
     "build:win": "electron-builder --win nsis --x64",
+    "predist": "npm run build:web",
     "dist": "electron-builder --publish never",
     "passcode": "node server/pin.js"
   },
@@ -32,9 +40,13 @@
     "electron@45.3.2": true
   },
   "devDependencies": {
+    "@radix-ui/react-dialog": "^1.3.6",
     "cross-env": "^7.0.3",
     "electron": "^45.3.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
   },
   "build": {
     "appId": "com.github.marthafner.powerpointer",
@@ -46,18 +58,30 @@
       "config/**/*",
       "desktop/**/*",
       "server/**/*",
+      "shared/**/*",
       "public/**/*",
       "package.json"
     ],
     "publish": [
-        { "provider": "github", "owner": "MartHafner", "repo": "PowerPointer" }
+      {
+        "provider": "github",
+        "owner": "MartHafner",
+        "repo": "PowerPointer"
+      }
     ],
     "win": {
       "target": "nsis",
       "icon": "desktop/assets/icon.ico"
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "icon": "desktop/assets/icon.png",
       "extendInfo": {
         "NSAppleEventsUsageDescription": "PowerPointer needs to control Microsoft PowerPoint to change slides."

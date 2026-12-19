@@ -36,7 +36,7 @@ const configuredPollMs = Number(settings.pollIntervalMs);
 const POLL_MS = Number.isFinite(configuredPollMs) && configuredPollMs > 0
   ? Math.max(250, configuredPollMs)
   : 1000;
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'dist');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
